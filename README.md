@@ -8,11 +8,11 @@
 
 Official `Google Sans Flex` still lacks Cyrillic coverage, causing Android, web, and desktop interfaces to fall back to mismatched system fonts whenever Cyrillic text appears alongside Latin UI elements. People have been running into this across the ecosystem:
 
-- [google/fonts#10631](https://github.com/google/fonts/issues/10631) — Google Sans Flex missing Cyrillic support
-- [r/pixel_phones](https://www.reddit.com/r/pixel_phones/comments/1u8bhp8/google_uses_different_font_for_cyrillic_characters/) — Google uses a different fallback font for Cyrillic characters
-- [r/android_beta](https://www.reddit.com/r/android_beta/comments/1mqo2su/cyrillic_font_is_disgusting/) — Cyrillic fallback mismatch in Android UI
+- [google/fonts#10631](https://github.com/google/fonts/issues/10631): Google Sans Flex missing Cyrillic support
+- [r/pixel_phones](https://www.reddit.com/r/pixel_phones/comments/1u8bhp8/google_uses_different_font_for_cyrillic_characters/): Google uses a different fallback font for Cyrillic characters
+- [r/android_beta](https://www.reddit.com/r/android_beta/comments/1mqo2su/cyrillic_font_is_disgusting/): Cyrillic fallback mismatch in Android UI
 
-KittyTune Flex constructs every Cyrillic glyph directly in Google Sans Flex's native master geometry—matching the stems, bowls, arches, ink traps, and six-axis interpolation of the original Latin typeface.
+KittyTune Flex constructs every Cyrillic glyph directly in Google Sans Flex's native master geometry, matching the stems, bowls, arches, ink traps, and six-axis interpolation of the original Latin typeface.
 
 ## Variable Axes
 
@@ -64,8 +64,8 @@ All sheets below are rendered directly with Skia + HarfBuzz.
 ### Download
 
 Pre-built font files are in [`fonts/`](fonts/):
-- [`fonts/KittyTuneFlex.ttf`](fonts/KittyTuneFlex.ttf) — Desktop, Android, Compose, and OS installation
-- [`fonts/KittyTuneFlex.woff2`](fonts/KittyTuneFlex.woff2) — Web (`@font-face`)
+- [`fonts/KittyTuneFlex.ttf`](fonts/KittyTuneFlex.ttf): Desktop, Android, Compose, and OS installation
+- [`fonts/KittyTuneFlex.woff2`](fonts/KittyTuneFlex.woff2): Web (`@font-face`)
 
 ### CSS (Web)
 

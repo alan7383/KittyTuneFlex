@@ -52,7 +52,7 @@ def build_hero_specimen(out_path: Path) -> SheetCanvas:
 
     # KittyTune headline style (ROND=100, opsz=14 — matching Type.kt customFamilyRounded)
     c.text("Привет, KittyTune Flex.", 64, 198, 86, color=0xFF090D16, wght=700, opsz=14, rond=100)
-    c.text("Музыка без границ — native Cyrillic in six variable axes.", 64, 266, 32, color=0xFF475569, wght=400, opsz=14, rond=100)
+    c.text("Музыка без границ. Native Cyrillic in six variable axes.", 64, 266, 32, color=0xFF475569, wght=400, opsz=14, rond=100)
 
     c.line(64, 304, 1616, 304, 0xFFE2E8F0, 1.0)
 
@@ -81,7 +81,7 @@ def build_hero_specimen(out_path: Path) -> SheetCanvas:
 
     c.line(64, 650, 1616, 650, 0xFFE2E8F0, 1.0)
     c.text(
-        "Built in native Google Sans Flex master anatomy — matching H / O / n / o stems, bowls, arches, and ink traps.",
+        "Built in native Google Sans Flex master anatomy, matching H / O / n / o stems, bowls, arches, and ink traps.",
         64,
         684,
         14,
@@ -98,7 +98,7 @@ def build_hero_specimen(out_path: Path) -> SheetCanvas:
 def build_languages_specimen(out_path: Path) -> SheetCanvas:
     """Clean light editorial sheet showing multilingual Cyrillic typesetting in KittyTune's style."""
     samples = [
-        ("Russian", "wght=400 / 700", "Привет, KittyTune Flex — Включай любимую музыку и слушай без ограничений."),
+        ("Russian", "wght=400 / 700", "Привет, KittyTune Flex. Включай любимую музыку и слушай без ограничений."),
         ("Ukrainian", "wght=400 / 700", "Зберігай улюблені треки та ділися настроєм із друзями щодня."),
         ("Belarusian", "wght=400 / 700", "Утульны гук і хуткі пошук у любым кутку свету."),
         ("Serbian", "wght=400 / 700", "Ђурђевдан је донео нове мелодије, чист ритам и љубав."),
