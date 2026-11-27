@@ -2,17 +2,17 @@
 
 **KittyTune Flex** is an open-source Cyrillic extension of **Google Sans Flex 3.007**, built natively in the font's six-axis variable master space.
 
-![KittyTune Flex Hero Specimen](previews/hero_specimen.png)
+![KittyTune Flex Specimen](previews/hero_specimen.png)
 
 ## Why This Exists
 
-Official `Google Sans Flex` still lacks Cyrillic coverage, which causes Android, web, and desktop interfaces to fall back to mismatched system fonts whenever Cyrillic text appears alongside Latin UI elements. People have been running into this across the ecosystem:
+Official `Google Sans Flex` still lacks Cyrillic coverage, causing Android, web, and desktop interfaces to fall back to mismatched system fonts whenever Cyrillic text appears alongside Latin UI elements. People have been running into this across the ecosystem:
 
 - [google/fonts#10631](https://github.com/google/fonts/issues/10631) — Google Sans Flex missing Cyrillic support
 - [r/pixel_phones](https://www.reddit.com/r/pixel_phones/comments/1u8bhp8/google_uses_different_font_for_cyrillic_characters/) — Google uses a different fallback font for Cyrillic characters
 - [r/android_beta](https://www.reddit.com/r/android_beta/comments/1mqo2su/cyrillic_font_is_disgusting/) — Cyrillic fallback mismatch in Android UI
 
-KittyTune Flex solves this by constructing every Cyrillic glyph directly in Google Sans Flex's native master geometry—preserving optical stems, bowls, arches, ink traps, and full six-axis interpolation.
+KittyTune Flex constructs every Cyrillic glyph directly in Google Sans Flex's native master geometry—matching the stems, bowls, arches, ink traps, and six-axis interpolation of the original Latin typeface.
 
 ## Variable Axes
 
@@ -27,27 +27,43 @@ KittyTune Flex preserves all **6 variable axes** of Google Sans Flex 3.007:
 | `GRAD` | Grade | `0` – `100` | `0` |
 | `opsz` | Optical Size | `6` – `144` | `18` |
 
-![Six-Axis Variable Interpolation](previews/specimen_axes.png)
-
 ## Character Coverage
 
 - **1,134** total glyphs / **1,029** Unicode codepoints / **509** Cyrillic codepoints
 - **Modern Cyrillic**: Russian, Ukrainian, Belarusian, Serbian, Bulgarian, Macedonian, Kazakh, Tatar, Bashkir, Kyrgyz, Mongolian, and more
 - **Cyrillic Extended (`0400–04FF`) & Supplement (`0500–052F`)**
 - **Historical & Extended-A/B/C**: Yat (`Ѣѣ`), Fita (`Ѳѳ`), Izhitsa (`Ѵѵ`), Yus (`Ѧѧ Ѫѫ`), Multiocular O (`ꙮ`), Abkhaz/Komi/Church Slavonic letters, and combining Titlo/superscript marks
-- **Currency**: Ruble (`₽`) and full Latin/numeric/punctuation set from Google Sans Flex 3.007
+- **Currency & Latin**: Ruble (`₽`) plus the complete original Latin, numeric, and punctuation set from Google Sans Flex 3.007
 
-![Complete Modern Cyrillic Inventory](previews/specimen_alphabet.png)
+## Specimen Sheets
 
-![Extended, Historical and Combining Cyrillic](previews/specimen_extended.png)
+All sheets below are rendered directly with Skia + HarfBuzz.
 
-![Multilingual Typesetting](previews/specimen_multilingual.png)
+### Multi-Axis Stress Test (`wght`, `wdth`, `ROND`, `slnt`, `opsz`, `GRAD`)
+
+![Multi-Axis Stress Sheet](previews/sheet_multiaxis.png)
+
+### Uppercase Cyrillic vs. Native Latin Reference
+
+![Uppercase Contact Sheet](previews/sheet_uppercase.png)
+
+### Lowercase Cyrillic vs. Native Latin Reference
+
+![Lowercase Contact Sheet](previews/sheet_lowercase.png)
+
+### Extended, Historical & Combining Cyrillic
+
+![Extended Cyrillic Sheet](previews/sheet_extended.png)
+
+### Multilingual Typesetting
+
+![Multilingual Sheet](previews/sheet_languages.png)
 
 ## Usage
 
 ### Download
 
-Pre-built font files are available in [`fonts/`](fonts/):
+Pre-built font files are in [`fonts/`](fonts/):
 - [`fonts/KittyTuneFlex.ttf`](fonts/KittyTuneFlex.ttf) — Desktop, Android, Compose, and OS installation
 - [`fonts/KittyTuneFlex.woff2`](fonts/KittyTuneFlex.woff2) — Web (`@font-face`)
 
@@ -65,7 +81,12 @@ Pre-built font files are available in [`fonts/`](fonts/):
 
 body {
   font-family: "KittyTune Flex", sans-serif;
-  font-variation-settings: "ROND" 40, "opsz" 18;
+  font-variation-settings: "opsz" 14, "ROND" 0;
+}
+
+h1, h2 {
+  font-family: "KittyTune Flex", sans-serif;
+  font-variation-settings: "opsz" 14, "ROND" 100;
 }
 ```
 
@@ -76,8 +97,9 @@ val kittyTuneFlex = FontFamily(
     Font(
         resource = Res.font.kittytune_flex,
         variationSettings = FontVariation.Settings(
-            FontVariation.weight(500),
-            FontVariation.Setting("ROND", 50f),
+            FontVariation.weight(400),
+            FontVariation.Setting("opsz", 14f),
+            FontVariation.Setting("ROND", 0f),
         )
     )
 )
@@ -96,12 +118,6 @@ To regenerate the preview specimen sheets (uses Skia + HarfBuzz when a local Ski
 
 ```bash
 python scripts/render_previews.py
-```
-
-To run the side-by-side Latin vs. Cyrillic proportion and axis verification suite:
-
-```bash
-python scripts/render_compare.py
 ```
 
 ## Credits
