@@ -122,7 +122,7 @@ python scripts/render_previews.py
 
 ## Credits
 
-- **Cyrillic design & variable font engineering**: Built for [KittyTuneDesktop](https://github.com/alan7383/KittyTuneDesktop)
+- **Cyrillic design & variable font engineering**: Built for the KittyTune ecosystem ([Android](https://github.com/alan7383/kittytune), [Desktop](https://github.com/alan7383/KittyTuneDesktop), and [Website](https://github.com/alan7383/kittytune-website))
 - **Letterform reviews & feedback**: Special thanks to [@dyr00l](https://github.com/dyr00l) for reviewing every character, proportion, and spacing pass throughout development
 - **Upstream typeface**: Google LLC / The Google Sans Flex Project Authors
 
