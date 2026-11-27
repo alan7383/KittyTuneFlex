@@ -63,7 +63,7 @@ All sheets below are rendered directly with Skia + HarfBuzz.
 
 ### Download
 
-Pre-built font files are in [`fonts/`](fonts/):
+Download the latest package from [GitHub Releases](https://github.com/alan7383/KittyTuneFlex/releases/latest) or grab individual files in [`fonts/`](fonts/):
 - [`fonts/KittyTuneFlex.ttf`](fonts/KittyTuneFlex.ttf): Desktop, Android, Compose, and OS installation
 - [`fonts/KittyTuneFlex.woff2`](fonts/KittyTuneFlex.woff2): Web (`@font-face`)
 
