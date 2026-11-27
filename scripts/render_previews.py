@@ -1,199 +1,233 @@
 # SPDX-License-Identifier: OFL-1.1
-"""Generate clean, editorial specimen sheets for KittyTune Flex using Skia + HarfBuzz."""
+"""Render the README specimens from the bundled variable font."""
 
 from __future__ import annotations
 
-import sys
+import argparse
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from fontTools.ttLib import TTFont
+import numpy as np
+from PIL import Image, ImageDraw
 
-SCRIPTS_DIR = Path(__file__).resolve().parent
-ROOT = SCRIPTS_DIR.parent
-sys.path.insert(0, str(SCRIPTS_DIR))
+from render_compare import SheetCanvas, find_skia_toolchain, run_pil_backend, run_skia_backend
 
-from render_compare import (  # noqa: E402
-    LOWER_TOKENS,
-    UPPER_TOKENS,
-    SheetCanvas,
-    build_contact_sheet,
-    build_extended_sheet,
-    build_multiaxis_sheet,
-    find_skia_toolchain,
-    run_pil_backend,
-    run_skia_backend,
-)
 
-FONT_PATH = ROOT / "fonts" / "KittyTuneFlex.ttf"
+ROOT = Path(__file__).resolve().parents[1]
+FONT_PATH = ROOT / "fonts/KittyTuneFlex.ttf"
 PREVIEWS_DIR = ROOT / "previews"
+WIDTH = 1440
+
+INK = "#18251e"
+PAPER = "#f5ebdc"
+CREAM = "#fff7e9"
+LIME = "#ddecaa"
+LAVENDER = "#e4d8f7"
+PLUM = "#29243a"
+
+ALPHABET = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
 
 
-def build_hero_specimen(out_path: Path) -> SheetCanvas:
-    """Minimal light specimen showcasing KittyTune's exact Flex typography (opsz=14, ROND=100 headlines + ROND=0 body)."""
-    c = SheetCanvas(1680, 740, out_path, bg=0xFFF8FAFC)
-    c.start()
+def lettering(sheet, sample, x, baseline, size, color=INK, **style):
+    sheet.text(sample, x, baseline, size, color=0xFF000000 | int(color[1:], 16), **style)
 
-    c.rect(28, 28, 1624, 684, fill=0xFFFFFFFF, stroke=0xFFCBD5E1, stroke_w=1.5)
 
-    # Top metadata line (body style: ROND=0, opsz=14)
-    c.text("KITTYTUNE FLEX", 64, 72, 14, color=0xFF2563EB, wght=700, opsz=14, rond=0)
-    c.text(
-        "Google Sans Flex 3.007  |  Cyrillic Extension  |  509 Cyrillic Codepoints  |  OFL-1.1",
-        1616,
-        72,
-        14,
-        color=0xFF64748B,
-        align="right",
-        wght=400,
-        opsz=14,
-        rond=0,
-    )
-    c.line(64, 92, 1616, 92, 0xFFE2E8F0, 1.0)
+def board(layers, name, height, background):
+    sheet = SheetCanvas(WIDTH, height, layers / name, bg=0)
+    sheet.start()
+    return sheet, Image.new("RGB", (WIDTH, height), background)
 
-    # KittyTune headline style (ROND=100, opsz=14 — matching Type.kt customFamilyRounded)
-    c.text("Привет, KittyTune Flex.", 64, 198, 86, color=0xFF090D16, wght=700, opsz=14, rond=100)
-    c.text("Музыка без границ. Native Cyrillic in six variable axes.", 64, 266, 32, color=0xFF475569, wght=400, opsz=14, rond=100)
 
-    c.line(64, 304, 1616, 304, 0xFFE2E8F0, 1.0)
-
-    # Alphabet overview (matching KittyTune body & headline contrast)
-    c.text("UPPERCASE & LOWERCASE  (wght=400, opsz=14, ROND=0)", 64, 342, 12.5, color=0xFF64748B, wght=600, opsz=14, rond=0)
-    c.text("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ  ЄІЇЎЂЉЊЋЏӨҮ₽", 64, 386, 28, color=0xFF0F172A, wght=400, opsz=14, rond=0)
-    c.text("абвгдеёжзийклмнопрстуфхцчшщъыьэюя  єіїўђљњћџөү", 64, 434, 28, color=0xFF334155, wght=400, opsz=14, rond=0)
-
-    c.line(64, 474, 1616, 474, 0xFFE2E8F0, 1.0)
-
-    # KittyTune project weights & axes strip
-    c.text("VARIABLE AXES & KITTYTUNE STYLES  (opsz=14)", 64, 510, 12.5, color=0xFF64748B, wght=600, opsz=14, rond=0)
-    styles = [
-        ("wght=300", "Привет", dict(wght=300, rond=0, slnt=0, wdth=100)),
-        ("wght=400", "Привет", dict(wght=400, rond=0, slnt=0, wdth=100)),
-        ("wght=700", "Привет", dict(wght=700, rond=0, slnt=0, wdth=100)),
-        ("wght=900", "Привет", dict(wght=900, rond=0, slnt=0, wdth=100)),
-        ("ROND=100", "Привет", dict(wght=700, rond=100, slnt=0, wdth=100)),
-        ("slnt=-10", "Привет", dict(wght=400, rond=0, slnt=-10, wdth=100)),
-    ]
-    col_w = 1552 / len(styles)
-    for i, (label, sample, kw) in enumerate(styles):
-        x = 64 + i * col_w
-        c.text(label, x, 550, 13, color=0xFF64748B, wght=600, opsz=14, rond=0)
-        c.text(sample, x, 616, 48, color=0xFF090D16, opsz=14, **kw)
-
-    c.line(64, 650, 1616, 650, 0xFFE2E8F0, 1.0)
-    c.text(
-        "Built in native Google Sans Flex master anatomy, matching H / O / n / o stems, bowls, arches, and ink traps.",
-        64,
-        684,
-        14,
-        color=0xFF475569,
-        wght=400,
-        opsz=14,
-        rond=0,
+def disc(draw, x, y, radius, *, fill=None, outline=None, width=1):
+    draw.ellipse(
+        (x - radius, y - radius, x + radius, y + radius),
+        fill=fill, outline=outline, width=width,
     )
 
-    c.finish()
-    return c
+
+def cover(layers):
+    sheet = SheetCanvas(WIDTH, 700, layers / "hero_specimen.png", bg=0)
+    sheet.start()
+    y, x = np.ogrid[:sheet.height, :sheet.width]
+    light = np.exp(-(((x - 1130) / 610) ** 2 + ((y - 260) / 510) ** 2))
+    palette = np.array([16, 24, 20]) + light[:, :, None] * [14, 20, 12]
+    grain = np.random.default_rng(21).integers(-1, 2, (sheet.height, sheet.width, 1))
+    background = Image.fromarray(np.clip(palette + grain, 0, 255).astype(np.uint8))
+    art = ImageDraw.Draw(background)
+
+    x, y = 1170, 350
+    disc(art, x + 8, y + 10, 319, fill="#111a15")
+    disc(art, x, y, 316, fill="#233328", outline="#7b9069", width=2)
+    for index, radius in enumerate(range(187, 314, 6)):
+        disc(art, x, y, radius, outline="#405343" if index % 3 else "#4c6250")
+    for radius in (211, 261, 300):
+        art.arc((x-radius, y-radius, x+radius, y+radius), 210, 267, fill="#6a8065", width=2)
+    disc(art, x, y, 179, fill=LIME)
+    disc(art, x, y, 160, outline="#aabc7e", width=2)
+    art.line((74, 566, 744, 566), fill="#586f59", width=2)
+
+    lettering(sheet, "KittyTune Flex", 74, 103, 39, CREAM, wght=675, rond=100)
+    lettering(sheet, "Привет!", 64, 393, 179, CREAM, wght=860, rond=100, opsz=22)
+    lettering(sheet, "Cyrillic for Google Sans Flex", 77, 468, 32, "#cfddc3", wght=460)
+    lettering(sheet, "Аа   Жж   Фф   Щщ   Ъъ   Яя", 77, 628, 34, LIME, wght=515)
+    lettering(sheet, "Ж", x, y + 101, 281, "#233328", align="center", wght=816, rond=100, opsz=48)
+    return sheet, background
 
 
-def build_languages_specimen(out_path: Path) -> SheetCanvas:
-    """Clean light editorial sheet showing multilingual Cyrillic typesetting in KittyTune's style."""
+def languages(layers):
+    sheet, background = board(layers, "sheet_languages.png", 858, PAPER)
+    art = ImageDraw.Draw(background)
+    art.rounded_rectangle((740, 43, 1394, 815), radius=32, fill=PLUM)
+
+    lettering(sheet, "Cyrillic in use", 72, 112, 28, "#793c31", wght=645)
+    lettering(sheet, "Слушай", 62, 302, 145, wght=810, rond=100, opsz=20)
+    lettering(sheet, "своё.", 66, 444, 156, wght=810, rond=100, opsz=20)
+    lettering(sheet, "KittyTune Mix · Ночной эфир", 75, 533, 33, wght=475, opsz=14)
+
+    beat = (8, 18, 32, 16, 48, 68, 35, 11, 27, 57, 78, 43, 26, 63, 103, 62, 24,
+            39, 75, 52, 18, 34, 67, 45, 18, 28, 12)
+    for i, level in enumerate(beat):
+        x = 76 + i * 21
+        art.rounded_rectangle((x, 699 - level, x + 8, 699 + level), radius=4, fill="#a84c37")
+
+    lettering(sheet, "Liner notes", 791, 123, 36, CREAM, wght=670)
     samples = [
-        ("Russian", "wght=400 / 700", "Привет, KittyTune Flex. Включай любимую музыку и слушай без ограничений."),
-        ("Ukrainian", "wght=400 / 700", "Зберігай улюблені треки та ділися настроєм із друзями щодня."),
-        ("Belarusian", "wght=400 / 700", "Утульны гук і хуткі пошук у любым кутку свету."),
-        ("Serbian", "wght=400 / 700", "Ђурђевдан је донео нове мелодије, чист ритам и љубав."),
-        ("Bulgarian", "wght=400 / 700", "Щастливи звуци и плавна типография за всеки екран."),
-        ("Kazakh", "wght=400 / 700", "Әсем әуен мен сапалы дыбыс әрбір тыңдарманға арналған."),
-        ("Tatar", "wght=400 / 700", "Матур көйләр һәм яңа җырлар һәрвакыт яныңда."),
-        ("Kyrgyz", "wght=400 / 700", "Кыргызча музыка жана үн сапаты ар дайым жогорку деңгээлде."),
+        ("Українська", "Київ після дощу"),
+        ("Беларуская", "Ціхі вечар"),
+        ("Српски", "Ноћни програм"),
+        ("Български", "След полунощ"),
+        ("Қазақша", "Кешкі әуен"),
+        ("Татарча", "Яңа җырлар"),
     ]
-
-    width = 1680
-    margin = 28
-    header_h = 84
-    row_h = 104
-    gap = 10
-    total_h = margin * 2 + header_h + 12 + len(samples) * (row_h + gap)
-
-    c = SheetCanvas(width=width, height=total_h, out_path=out_path, bg=0xFFF8FAFC)
-    c.start()
-
-    c.rect(margin, margin, width - 2 * margin, header_h - 12, fill=0xFFFFFFFF, stroke=0xFFCBD5E1, stroke_w=1.5)
-    c.text("Multilingual Cyrillic Typesetting", margin + 18, margin + 32, 22, color=0xFF0F172A, wght=700, opsz=18, rond=100)
-    c.text(
-        "KittyTune Flex  |  Headlines in ROND=100 (opsz=14, wght=700) & body text in ROND=0 (opsz=14, wght=400)",
-        margin + 18,
-        margin + 58,
-        14,
-        color=0xFF475569,
-        wght=400,
-        opsz=14,
-    )
-
-    y = margin + header_h + 12
-    for lang, note, sentence in samples:
-        c.rect(margin, y, width - 2 * margin, row_h, fill=0xFFFFFFFF, stroke=0xFFE2E8F0, stroke_w=1.2)
-        c.rect(margin, y, 170, row_h, fill=0xFFF1F5F9, stroke=0xFFE2E8F0, stroke_w=1.0)
-        c.text(lang, margin + 18, y + 44, 16, color=0xFF0F172A, wght=700, opsz=14, rond=100)
-        c.text(note, margin + 18, y + 68, 12, color=0xFF64748B, wght=500, opsz=14, rond=0)
-
-        # Headline weight (ROND=100, wght=700) and Body weight (ROND=0, wght=400)
-        c.text(sentence, margin + 194, y + 42, 23, color=0xFF090D16, wght=700, opsz=14, rond=100)
-        c.text(sentence, margin + 194, y + 80, 23, color=0xFF334155, wght=400, opsz=14, rond=0)
-        y += row_h + gap
-
-    c.finish()
-    return c
+    for i, (language, phrase) in enumerate(samples):
+        y = 179 + i * 101
+        lettering(sheet, language, 793, y, 22, "#d9c3f4", wght=560, opsz=14)
+        lettering(sheet, phrase, 791, y + 47, 42, CREAM, wght=553, rond=100, opsz=14)
+        if i < len(samples) - 1:
+            art.line((793, y + 68, 1345, y + 68), fill="#574763", width=1)
+    return sheet, background
 
 
-def main() -> None:
-    PREVIEWS_DIR.mkdir(parents=True, exist_ok=True)
-    # Remove old dark-theme PNGs if present
-    for old in ("specimen_axes.png", "specimen_alphabet.png", "specimen_extended.png", "specimen_multilingual.png"):
-        p = PREVIEWS_DIR / old
-        if p.exists():
-            p.unlink()
+def side_by_side(sheet, x, top, width, title, word, size, color, labels, styles):
+    lettering(sheet, title, x + 30, top + 44, 24, color, wght=650)
+    for portion, label, style in zip((.27, .73), labels, styles):
+        center = x + width * portion
+        lettering(sheet, word, center, top + 142, size, color, align="center", **style)
+        lettering(sheet, label, center, top + 178, 21, color, align="center", wght=540)
 
-    font = TTFont(FONT_PATH)
-    cmap = font.getBestCmap() or {}
-    rev_latin = {cmap[ord(ch)]: ch for ch in "ABEKMHOPCTXaeopcyxSIJsijYhIlGQqWw" if ord(ch) in cmap}
 
-    sheets = [
-        build_hero_specimen(PREVIEWS_DIR / "hero_specimen.png"),
-        build_contact_sheet(
-            PREVIEWS_DIR / "sheet_uppercase.png",
-            "Uppercase Cyrillic vs Native Latin Reference",
-            "KittyTune Flex  |  Size: 64px  |  Regular (400) & Bold (700)  |  opsz=18, wdth=100, ROND=0",
-            UPPER_TOKENS,
-            cmap,
-            rev_latin,
-            font_size=64.0,
-            is_lower=False,
-        ),
-        build_contact_sheet(
-            PREVIEWS_DIR / "sheet_lowercase.png",
-            "Lowercase Cyrillic vs Native Latin Reference",
-            "KittyTune Flex  |  Size: 64px  |  Regular (400) & Bold (700)  |  opsz=18, wdth=100, ROND=0",
-            LOWER_TOKENS,
-            cmap,
-            rev_latin,
-            font_size=64.0,
-            is_lower=True,
-        ),
-        build_multiaxis_sheet(PREVIEWS_DIR / "sheet_multiaxis.png", "KittyTune Flex", "OFL-1.1"),
-        build_extended_sheet(PREVIEWS_DIR / "sheet_extended.png", "KittyTune Flex", "OFL-1.1"),
-        build_languages_specimen(PREVIEWS_DIR / "sheet_languages.png"),
+def axes(layers):
+    sheet, background = board(layers, "sheet_multiaxis.png", 1010, LAVENDER)
+    art = ImageDraw.Draw(background)
+    lettering(sheet, "Six axes", 55, 109, 76, PLUM, wght=770, rond=100)
+    art.rounded_rectangle((55, 155, 757, 486), radius=26, fill=PLUM)
+    lettering(sheet, "Weight  /  wght", 90, 214, 28, CREAM, wght=645)
+    for x, wght in ((223, 250), (589, 900)):
+        lettering(sheet, "Ритм", x, 385, 117, CREAM, align="center", wght=wght)
+        lettering(sheet, str(wght), x, 443, 23, "#dbcbed", align="center", wght=540)
+
+    art.rounded_rectangle((779, 155, 1385, 486), radius=26, fill="#f2b591")
+    lettering(sheet, "Width  /  wdth", 815, 214, 28, PLUM, wght=645)
+    for y, width in ((326, 65), (442, 151)):
+        lettering(sheet, "Волна", 810, y, 101, PLUM, wght=505, wdth=width)
+        lettering(sheet, str(width), 1343, y, 23, PLUM, align="right", wght=540)
+
+    panels = [
+        (55, 511, "#e1edba", INK, "Roundness  /  ROND", "Пульс", 77, ("0", "100"),
+         (dict(wght=820, rond=0), dict(wght=820, rond=100))),
+        (732, 511, "#faf2e4", PLUM, "Slant  /  slnt", "Эхо", 94, ("0", "−10"),
+         (dict(wght=625, slnt=0), dict(wght=625, slnt=-10))),
+        (55, 749, "#faf2e4", PLUM, "Optical size  /  opsz", "Форма", 77, ("6", "144"),
+         (dict(wght=490, opsz=6), dict(wght=490, opsz=144))),
+        (732, 749, "#3e3650", CREAM, "Grade  /  GRAD", "Джаз", 85, ("0", "100"),
+         (dict(wght=400, grad=0), dict(wght=400, grad=100))),
     ]
+    for x, y, backdrop, color, title, word, size, labels, styles in panels:
+        width = 653
+        art.rounded_rectangle((x, y, x + width, y + 206), radius=26, fill=backdrop)
+        side_by_side(sheet, x, y, width, title, word, size, color, labels, styles)
+    return sheet, background
 
-    toolchain = find_skia_toolchain()
-    if toolchain is not None:
-        print("Rendering previews with Skia + HarfBuzz...")
-        run_skia_backend(FONT_PATH, sheets, False, toolchain)
-    else:
-        print("Rendering previews with Pillow FreeType fallback...")
-        run_pil_backend(FONT_PATH, sheets, False)
 
-    print(f"Generated {len(sheets)} preview sheets for {len(font.getGlyphOrder())} glyphs.")
+def alphabet(layers):
+    sheet, background = board(layers, "sheet_alphabet.png", 876, "#f7efdf")
+    art = ImageDraw.Draw(background)
+    art.rounded_rectangle((45, 43, 489, 831), radius=30, fill="#cd623e")
+    art.arc((-220, 458, 500, 1165), 201, 291, fill="#f09470", width=2)
+    art.arc((-205, 482, 475, 1138), 200, 294, fill="#f09470", width=2)
+    art.arc((-183, 506, 452, 1111), 200, 295, fill="#f09470", width=2)
+    # Cover the part of the arcs that extends beyond the colored panel.
+    art.rectangle((0, 831, WIDTH, 875), fill="#f7efdf")
+    art.rectangle((0, 43, 44, 831), fill="#f7efdf")
+
+    lettering(sheet, "А", 267, 418, 360, CREAM, align="center", wght=780, rond=100)
+    lettering(sheet, "я", 279, 748, 415, "#542a20", align="center", wght=420, slnt=-10, opsz=42)
+
+    lettering(sheet, "А–Я", 548, 143, 87, wght=760, rond=100)
+    lettering(sheet, "Russian alphabet", 553, 192, 27, "#6a5147", wght=500)
+    for chart, title, top, weight in (
+        (ALPHABET, "Uppercase", 267, 670),
+        (ALPHABET.lower(), "Lowercase", 589, 500),
+    ):
+        lettering(sheet, title, 552, top, 23, "#743a2d", wght=620)
+        for row in range(3):
+            for column, glyph in enumerate(chart[row * 11:(row + 1) * 11]):
+                lettering(sheet, glyph, 575 + column * 73, top + 78 + row * 77, 62,
+                          align="center", wght=weight, rond=100)
+    art.line((550, 518, 1359, 518), fill="#dccaad", width=1)
+    return sheet, background
+
+
+def extended(layers):
+    sheet, background = board(layers, "sheet_extended.png", 786, "#242036")
+    art = ImageDraw.Draw(background)
+    art.rounded_rectangle((51, 169, 674, 728), radius=34, fill="#e9cef9")
+    for radius in (164, 181, 198, 215):
+        disc(art, 362, 424, radius, outline="#d0aee4")
+    disc(art, 586, 260, 14, fill="#d1934f")
+    disc(art, 151, 577, 8, fill="#76608d")
+
+    lettering(sheet, "Deep cuts", 48, 113, 78, CREAM, wght=775, rond=100)
+    lettering(sheet, "ꙮ", 362, 515, 315, PLUM, align="center", wght=690, rond=100, opsz=48)
+    lettering(sheet, "Multiocular O", 362, 669, 27, PLUM, align="center", wght=650)
+    lettering(sheet, "U+A66E", 362, 699, 21, "#68517a", align="center", wght=520)
+
+    groups = [
+        ("More Cyrillic", "Є   Ї   Љ   Ә   Ө", LIME),
+        ("Historical letters", "Ѣ   Ѳ   Ѧ   Ѫ   Ꙗ", "#eed2f8"),
+        ("Combining marks", "А\u0483    д\u2DE3    а\u2DF6    о\u0489", "#f8c6a5"),
+    ]
+    for i, (label, sample, color) in enumerate(groups):
+        top = 213 + i * 181
+        lettering(sheet, label, 732, top, 25, "#d3bddb", wght=560)
+        lettering(sheet, sample, 728, top + 109, 84, color, wght=585, opsz=22, rond=100)
+        if i < len(groups) - 1:
+            art.line((732, top + 145, 1377, top + 145), fill="#5b4c6d")
+    return sheet, background
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, default=PREVIEWS_DIR)
+    output = parser.parse_args().out_dir.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+
+    with TemporaryDirectory(prefix="kittytune-specimens-") as directory:
+        layers = Path(directory)
+        boards = [make(layers) for make in (cover, languages, axes, alphabet, extended)]
+        sheets = [sheet for sheet, _ in boards]
+        for sheet in sheets:
+            sheet.finish()
+        toolchain = find_skia_toolchain()
+        if toolchain:
+            run_skia_backend(FONT_PATH, sheets, False, toolchain)
+        else:
+            run_pil_backend(FONT_PATH, sheets, False)
+        for sheet, background in boards:
+            with Image.open(sheet.out_path) as lettering_layer:
+                background.paste(lettering_layer, (0, 0), lettering_layer.getchannel("A"))
+            background.save(output / sheet.out_path.name, optimize=True)
+    print(f"Rendered {len(boards)} specimens in {output}")
 
 
 if __name__ == "__main__":

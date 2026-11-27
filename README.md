@@ -1,78 +1,39 @@
 # KittyTune Flex
 
-**KittyTune Flex** is an open-source Cyrillic extension of **Google Sans Flex 3.007**, built natively in the font's six-axis variable master space.
+![Привет! A KittyTune Flex specimen with a Cyrillic Ж on a record label.](previews/hero_specimen.png)
 
-![KittyTune Flex Specimen](previews/hero_specimen.png)
+I made KittyTune Flex for KittyTune so the menus, playlists and artist names could use the same typeface in Cyrillic. It starts with Google Sans Flex 3.007 and adds the letters and marks I needed, plus a few that were too good to leave out.
 
-## Why This Exists
+## Get the font
 
-Official `Google Sans Flex` still lacks Cyrillic coverage, causing Android, web, and desktop interfaces to fall back to mismatched system fonts whenever Cyrillic text appears alongside Latin UI elements. People have been running into this across the ecosystem:
+[TTF for installing](fonts/KittyTuneFlex.ttf) · [WOFF2 for the web](fonts/KittyTuneFlex.woff2) · [Download a release](https://github.com/alan7383/KittyTuneFlex/releases/latest)
 
-- [google/fonts#10631](https://github.com/google/fonts/issues/10631): Google Sans Flex missing Cyrillic support
-- [r/pixel_phones](https://www.reddit.com/r/pixel_phones/comments/1u8bhp8/google_uses_different_font_for_cyrillic_characters/): Google uses a different fallback font for Cyrillic characters
-- [r/android_beta](https://www.reddit.com/r/android_beta/comments/1mqo2su/cyrillic_font_is_disgusting/): Cyrillic fallback mismatch in Android UI
+## In use
 
-KittyTune Flex constructs every Cyrillic glyph directly in Google Sans Flex's native master geometry, matching the stems, bowls, arches, ink traps, and six-axis interpolation of the original Latin typeface.
+![Cyrillic in use, with a Russian headline and samples in Ukrainian, Belarusian, Serbian, Bulgarian, Kazakh and Tatar.](previews/sheet_languages.png)
 
-## Variable Axes
+All six axes work in Cyrillic. The rounded `Пульс` below shows the setting KittyTune uses for headings.
 
-KittyTune Flex preserves all **6 variable axes** of Google Sans Flex 3.007:
+![The same words shown at different weights, widths, slants, roundness, grades and optical sizes.](previews/sheet_multiaxis.png)
 
-| Axis | Name | Range | Default |
-| :--- | :--- | :--- | :--- |
-| `wght` | Weight | `1` – `1000` | `400` |
-| `wdth` | Width | `25` – `151` | `100` |
-| `slnt` | Slant | `-10` – `0` | `0` |
-| `ROND` | Roundness | `0` – `100` | `0` |
-| `GRAD` | Grade | `0` – `100` | `0` |
-| `opsz` | Optical Size | `6` – `144` | `18` |
+<details>
+<summary>The alphabet and a few rarities</summary>
 
-## Character Coverage
+![The Russian alphabet in uppercase and lowercase.](previews/sheet_alphabet.png)
 
-- **1,134** total glyphs / **1,029** Unicode codepoints / **509** Cyrillic codepoints
-- **Modern Cyrillic**: Russian, Ukrainian, Belarusian, Serbian, Bulgarian, Macedonian, Kazakh, Tatar, Bashkir, Kyrgyz, Mongolian, and more
-- **Cyrillic Extended (`0400–04FF`) & Supplement (`0500–052F`)**
-- **Historical & Extended-A/B/C**: Yat (`Ѣѣ`), Fita (`Ѳѳ`), Izhitsa (`Ѵѵ`), Yus (`Ѧѧ Ѫѫ`), Multiocular O (`ꙮ`), Abkhaz/Komi/Church Slavonic letters, and combining Titlo/superscript marks
-- **Currency & Latin**: Ruble (`₽`) plus the complete original Latin, numeric, and punctuation set from Google Sans Flex 3.007
+![Extended Cyrillic, historical letters, combining marks and a large multiocular O.](previews/sheet_extended.png)
 
-## Specimen Sheets
+</details>
 
-All sheets below are rendered directly with Skia + HarfBuzz.
+<details>
+<summary>Web and Compose examples</summary>
 
-### Multi-Axis Stress Test (`wght`, `wdth`, `ROND`, `slnt`, `opsz`, `GRAD`)
-
-![Multi-Axis Stress Sheet](previews/sheet_multiaxis.png)
-
-### Uppercase Cyrillic vs. Native Latin Reference
-
-![Uppercase Contact Sheet](previews/sheet_uppercase.png)
-
-### Lowercase Cyrillic vs. Native Latin Reference
-
-![Lowercase Contact Sheet](previews/sheet_lowercase.png)
-
-### Extended, Historical & Combining Cyrillic
-
-![Extended Cyrillic Sheet](previews/sheet_extended.png)
-
-### Multilingual Typesetting
-
-![Multilingual Sheet](previews/sheet_languages.png)
-
-## Usage
-
-### Download
-
-Download the latest package from [GitHub Releases](https://github.com/alan7383/KittyTuneFlex/releases/latest) or grab individual files in [`fonts/`](fonts/):
-- [`fonts/KittyTuneFlex.ttf`](fonts/KittyTuneFlex.ttf): Desktop, Android, Compose, and OS installation
-- [`fonts/KittyTuneFlex.woff2`](fonts/KittyTuneFlex.woff2): Web (`@font-face`)
-
-### CSS (Web)
+Use the WOFF2 with `@font-face`.
 
 ```css
 @font-face {
   font-family: "KittyTune Flex";
-  src: url("./fonts/KittyTuneFlex.woff2") format("woff2-variations");
+  src: url("./fonts/KittyTuneFlex.woff2") format("woff2");
   font-weight: 1 1000;
   font-stretch: 25% 151%;
   font-style: oblique 0deg 10deg;
@@ -81,16 +42,14 @@ Download the latest package from [GitHub Releases](https://github.com/alan7383/K
 
 body {
   font-family: "KittyTune Flex", sans-serif;
-  font-variation-settings: "opsz" 14, "ROND" 0;
 }
 
 h1, h2 {
-  font-family: "KittyTune Flex", sans-serif;
-  font-variation-settings: "opsz" 14, "ROND" 100;
+  font-variation-settings: "ROND" 100;
 }
 ```
 
-### Jetpack Compose / Compose Multiplatform
+For Compose Multiplatform, put the TTF in `composeResources/font` as `kittytune_flex.ttf`.
 
 ```kotlin
 val kittyTuneFlex = FontFamily(
@@ -99,33 +58,38 @@ val kittyTuneFlex = FontFamily(
         variationSettings = FontVariation.Settings(
             FontVariation.weight(400),
             FontVariation.Setting("opsz", 14f),
-            FontVariation.Setting("ROND", 0f),
+            FontVariation.Setting("ROND", 100f),
         )
     )
 )
 ```
 
-## Building From Source
+| Axis | Range | Default |
+| --- | --- | --- |
+| Weight `wght` | 1 to 1000 | 400 |
+| Width `wdth` | 25 to 151 | 100 |
+| Slant `slnt` | −10 to 0 | 0 |
+| Roundness `ROND` | 0 to 100 | 0 |
+| Grade `GRAD` | 0 to 100 | 0 |
+| Optical size `opsz` | 6 to 144 | 18 |
 
-Requires Python 3.10+ and `fonttools`:
+</details>
 
-```bash
-pip install fonttools brotli pillow numpy
+## Build it
+
+With Python 3.10 or later, run these from the repo root.
+
+```sh
+python -m pip install fonttools brotli pillow numpy
 python scripts/build_cyrillic.py
-```
-
-To regenerate the preview specimen sheets (uses Skia + HarfBuzz when a local Skiko/Gradle cache is present, with a Pillow FreeType fallback):
-
-```bash
+python -m fontTools.ttLib.woff2 compress fonts/KittyTuneFlex.ttf
 python scripts/render_previews.py
 ```
 
 ## Credits
 
-- **Cyrillic design & variable font engineering**: Built for the KittyTune ecosystem ([Android](https://github.com/alan7383/kittytune), [Desktop](https://github.com/alan7383/KittyTuneDesktop), and [Website](https://github.com/alan7383/kittytune-website))
-- **Letterform reviews & feedback**: Special thanks to [@dyr00l](https://github.com/dyr00l) for reviewing every character, proportion, and spacing pass throughout development
-- **Upstream typeface**: Google LLC / The Google Sans Flex Project Authors
+Thanks for going through the letters with me, [@dyr00l](https://github.com/dyr00l).
 
-## License
+You can see it in the KittyTune apps. [Android](https://github.com/alan7383/kittytune) · [Desktop](https://github.com/alan7383/KittyTuneDesktop) · [Web](https://github.com/alan7383/kittytune-website)
 
-Licensed under the **SIL Open Font License, Version 1.1 (OFL-1.1)**. See [OFL.txt](OFL.txt) for full terms.
+The original typeface is [Google Sans Flex](https://github.com/googlefonts/googlesans-flex). The font is available under the [SIL Open Font License 1.1](OFL.txt).
