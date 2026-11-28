@@ -1,6 +1,6 @@
 # KittyTune Flex
 
-![Привет! A KittyTune Flex specimen with a Cyrillic Ж on a record label.](previews/hero_specimen.png)
+![Привет! A KittyTune Flex specimen with a large Cyrillic Ж on a Material shape.](previews/hero.webp)
 
 I made KittyTune Flex for KittyTune so the menus, playlists and artist names could use the same typeface in Cyrillic. It starts with Google Sans Flex 3.007 and adds the letters and marks I needed, plus a few that were too good to leave out.
 
@@ -10,17 +10,17 @@ I made KittyTune Flex for KittyTune so the menus, playlists and artist names cou
 
 ## In use
 
-![Cyrillic in use, with a Russian headline and samples in Ukrainian, Belarusian, Serbian, Bulgarian, Kazakh and Tatar.](previews/sheet_languages.png)
+![Cyrillic in use, with a Russian headline and samples in Ukrainian, Belarusian, Serbian, Bulgarian, Kazakh and Tatar.](previews/languages.webp)
 
 All six axes work in Cyrillic. The rounded `Пульс` below shows the setting KittyTune uses for headings.
 
-![The same words shown at different weights, widths, slants, roundness, grades and optical sizes.](previews/sheet_multiaxis.png)
+![The same words shown at different weights, widths, slants, roundness, grades and optical sizes.](previews/axes.webp)
 
 ## The alphabet and a few rarities
 
-![The Russian alphabet in uppercase and lowercase.](previews/sheet_alphabet.png)
+![The Russian alphabet in uppercase and lowercase.](previews/alphabet.webp)
 
-![Extended Cyrillic, historical letters, combining marks and a large multiocular O.](previews/sheet_extended.png)
+![Extended Cyrillic, historical letters, combining marks and a large multiocular O.](previews/extended.webp)
 
 <details>
 <summary>Web and Compose examples</summary>
@@ -80,7 +80,13 @@ With Python 3.10 or later, run these from the repo root.
 python -m pip install fonttools brotli pillow numpy
 python scripts/build_cyrillic.py
 python -m fontTools.ttLib.woff2 compress fonts/KittyTuneFlex.ttf
-python scripts/render_previews.py
+```
+
+The specimens in `previews/` are rendered with Compose Desktop and MaterialKolor. You need JDK 21.
+
+```sh
+cd tools/specimens
+./gradlew run
 ```
 
 ## Credits
