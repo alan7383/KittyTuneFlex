@@ -16,14 +16,11 @@ All six axes work in Cyrillic. The rounded `Пульс` below shows the setting 
 
 ![The same words shown at different weights, widths, slants, roundness, grades and optical sizes.](previews/sheet_multiaxis.png)
 
-<details>
-<summary>The alphabet and a few rarities</summary>
+## The alphabet and a few rarities
 
 ![The Russian alphabet in uppercase and lowercase.](previews/sheet_alphabet.png)
 
 ![Extended Cyrillic, historical letters, combining marks and a large multiocular O.](previews/sheet_extended.png)
-
-</details>
 
 <details>
 <summary>Web and Compose examples</summary>
